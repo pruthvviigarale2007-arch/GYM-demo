@@ -12,6 +12,12 @@ function getSessionSecret(): string {
   if (process.env.KADRE_SESSION_SECRET) {
     return process.env.KADRE_SESSION_SECRET;
   }
+  if (process.env.VERCEL) {
+    return crypto
+      .createHash("sha256")
+      .update(process.env.VERCEL_PROJECT_ID || process.env.VERCEL_GIT_REPO_SLUG || "kadre-vercel-session")
+      .digest("hex");
+  }
   if (fs.existsSync(SECRET_FILE)) {
     return fs.readFileSync(SECRET_FILE, "utf-8").trim();
   }

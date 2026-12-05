@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Router } from "express";
@@ -8,7 +9,9 @@ import { logAudit, requireAuth, requireRole } from "../auth";
 import { db, hashPassword } from "../db";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const UPLOADS_DIR = path.join(__dirname, "..", "uploads");
+const UPLOADS_DIR = process.env.VERCEL
+  ? path.join(os.tmpdir(), "uploads")
+  : path.join(__dirname, "..", "uploads");
 if (!fs.existsSync(UPLOADS_DIR)) {
   fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 }
@@ -1357,6 +1360,11 @@ adminRouter.post(
     const buffer = Buffer.from(match[2], "base64");
     if (buffer.length > 5 * 1024 * 1024) {
       res.status(400).json({ error: "Image exceeds 5MB upload limit." });
+      return;
+    }
+
+    if (process.env.VERCEL) {
+      res.json({ url: dataUrl });
       return;
     }
 
