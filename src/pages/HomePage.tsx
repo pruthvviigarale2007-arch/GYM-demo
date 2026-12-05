@@ -1,6 +1,6 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { CLUB_INFO } from "../data/clubData";
 import { usePublicSiteData } from "../lib/api";
 
@@ -9,6 +9,8 @@ export function HomePage() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [videoReady, setVideoReady] = useState(false);
   const [loopFade, setLoopFade] = useState(false);
+  const [pillarSlide, setPillarSlide] = useState(0);
+  const [carouselPaused, setCarouselPaused] = useState(false);
 
   const handleVideoTimeUpdate = () => {
     const el = videoRef.current;
@@ -19,10 +21,18 @@ export function HomePage() {
   };
   const programs = data.programs;
   const strength = programs[0];
-  const conditioning = programs[1];
-  const mobility = programs[2];
-  const coaching = programs[3];
-  const extraPrograms = programs.slice(4);
+  const carouselPillars = programs.slice(1);
+
+  useEffect(() => {
+    if (carouselPillars.length <= 1 || carouselPaused) return;
+    const timer = window.setInterval(() => {
+      setPillarSlide((prev) => (prev + 1) % carouselPillars.length);
+    }, 5200);
+    return () => window.clearInterval(timer);
+  }, [carouselPillars.length, carouselPaused]);
+
+  const activePillar =
+    carouselPillars[pillarSlide % Math.max(1, carouselPillars.length)];
 
   const highlighted = data.plans.find((p) => p.highlighted) || data.plans[1] || data.plans[0];
   const featuredOffers = data.plans.length <= 3
@@ -264,98 +274,134 @@ export function HomePage() {
             </div>
           </div>
 
-          {/* Programs 02 & 03: Staggered 3:4 & 4:5 vertical portraits with generous negative space */}
-          <div className="mt-24 grid grid-cols-1 gap-16 lg:mt-32 lg:grid-cols-12 lg:gap-12">
-            <div className="group lg:col-span-5">
-              <div className="aspect-[3/4] w-full overflow-hidden bg-[#131311]">
-                <img
-                  src={conditioning.image}
-                  alt={conditioning.title}
-                  className="photo-grade photo-grade-zoom h-full w-full object-cover"
-                />
-              </div>
-              <div className="mt-6 flex items-center justify-between border-b border-[#F2EFE9]/14 pb-3 text-[11px] uppercase tracking-[0.2em] text-[#8C877E]">
-                <span className="text-[#C85A32]">{conditioning.index}</span>
-                <span>{conditioning.duration} · {conditioning.ratio}</span>
-              </div>
-              <h3 className="mt-5 font-display text-4xl leading-none tracking-[0.02em]">
-                {conditioning.title}
-              </h3>
-              <p className="mt-3 max-w-md text-sm leading-relaxed text-[#8C877E]">
-                {conditioning.summary}
-              </p>
-            </div>
-
-            <div className="group lg:col-span-5 lg:col-start-8 lg:mt-28">
-              <div className="aspect-[4/5] w-full overflow-hidden bg-[#131311]">
-                <img
-                  src={mobility.image}
-                  alt={mobility.title}
-                  className="photo-grade photo-grade-zoom h-full w-full object-cover"
-                />
-              </div>
-              <div className="mt-6 flex items-center justify-between border-b border-[#F2EFE9]/14 pb-3 text-[11px] uppercase tracking-[0.2em] text-[#8C877E]">
-                <span className="text-[#C85A32]">{mobility.index}</span>
-                <span>{mobility.duration} · {mobility.ratio}</span>
-              </div>
-              <h3 className="mt-5 font-display text-4xl leading-none tracking-[0.02em]">
-                {mobility.title}
-              </h3>
-              <p className="mt-3 max-w-md text-sm leading-relaxed text-[#8C877E]">
-                {mobility.summary}
-              </p>
-            </div>
-          </div>
-
-          {/* Program 04: Split 3:2 Personal Training */}
-          {coaching && (
-            <div className="mt-24 grid grid-cols-1 items-center gap-10 border-t border-[#F2EFE9]/14 pt-16 lg:mt-32 lg:grid-cols-12">
-              <div className="order-2 lg:order-1 lg:col-span-5">
-                <div className="flex items-center gap-3 text-[11px] uppercase tracking-[0.2em] text-[#C85A32]">
-                  <span>{coaching.index}</span>
-                  <span className="h-[1px] w-6 bg-[#C85A32]" />
-                  <span className="text-[#8C877E]">{coaching.ratio}</span>
+          {/* Programs 02, 03, 04 Carousel: Bio on Left, Image on Right */}
+          {carouselPillars.length > 0 && activePillar && (
+            <div
+              onMouseEnter={() => setCarouselPaused(true)}
+              onMouseLeave={() => setCarouselPaused(false)}
+              className="mt-20 border-t border-[#F2EFE9]/14 pt-16 lg:mt-24"
+            >
+              <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  {carouselPillars.map((item, idx) => {
+                    const active = idx === pillarSlide;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => setPillarSlide(idx)}
+                        className={`border px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] transition-all duration-300 ${
+                          active
+                            ? "border-[#C85A32] bg-[#C85A32] text-[#0B0B0A] shadow-[0_0_18px_rgba(200,90,50,0.4)]"
+                            : "border-[#F2EFE9]/20 text-[#8C877E] hover:border-[#F2EFE9]/60 hover:text-[#F2EFE9]"
+                        }`}
+                      >
+                        {item.index} · {item.title.split(" ")[0]}
+                      </button>
+                    );
+                  })}
                 </div>
-                <h3 className="mt-5 font-display text-4xl leading-none tracking-[0.02em] md:text-5xl">
-                  {coaching.title}
-                </h3>
-                <p className="mt-4 max-w-md text-sm leading-relaxed text-[#8C877E]">
-                  {coaching.summary}
-                </p>
-                <div className="mt-7 flex flex-wrap gap-3">
-                  <Link
-                    to="/programs"
-                    className="border border-[#F2EFE9]/25 px-6 py-3 text-xs font-medium uppercase tracking-[0.18em] text-[#F2EFE9] transition-colors hover:border-[#C85A32] hover:bg-[#C85A32] hover:text-[#0B0B0A]"
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    aria-label="Previous training pillar"
+                    onClick={() =>
+                      setPillarSlide(
+                        (prev) =>
+                          (prev - 1 + carouselPillars.length) %
+                          carouselPillars.length
+                      )
+                    }
+                    className="flex h-10 w-10 items-center justify-center border border-[#F2EFE9]/25 text-[#F2EFE9] transition-colors hover:border-[#C85A32] hover:bg-[#C85A32] hover:text-[#0B0B0A]"
                   >
-                    Inspect Curriculum
-                  </Link>
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Next training pillar"
+                    onClick={() =>
+                      setPillarSlide(
+                        (prev) => (prev + 1) % carouselPillars.length
+                      )
+                    }
+                    className="flex h-10 w-10 items-center justify-center border border-[#F2EFE9]/25 text-[#F2EFE9] transition-colors hover:border-[#C85A32] hover:bg-[#C85A32] hover:text-[#0B0B0A]"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
                 </div>
               </div>
 
-              <div className="group order-1 overflow-hidden lg:order-2 lg:col-span-7">
-                <div className="aspect-[3/2] w-full overflow-hidden bg-[#131311]">
-                  <img
-                    src={coaching.image}
-                    alt={coaching.title}
-                    className="photo-grade photo-grade-zoom h-full w-full object-cover"
-                  />
-                </div>
-              </div>
-            </div>
-          )}
-
-          {extraPrograms.length > 0 && (
-            <div className="mt-20 grid grid-cols-1 gap-8 border-t border-[#F2EFE9]/14 pt-14 md:grid-cols-2">
-              {extraPrograms.map((extra) => (
-                <Link key={extra.id} to="/programs" className="group block border border-[#F2EFE9]/14 p-6 transition-colors hover:border-[#C85A32]">
-                  <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.2em] text-[#8C877E]">
-                    <span className="text-[#C85A32]">{extra.index}</span>
-                    <span>{extra.duration} · {extra.difficulty || extra.cadence}</span>
+              <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+                {/* Bio on Left Side */}
+                <div className="order-2 lg:order-1 lg:col-span-5">
+                  <div className="flex items-center justify-between border-b border-[#F2EFE9]/14 pb-3 text-[11px] uppercase tracking-[0.2em] text-[#8C877E]">
+                    <span className="text-[#C85A32]">{activePillar.index}</span>
+                    <span>
+                      {activePillar.duration} · {activePillar.ratio}
+                    </span>
                   </div>
-                  <h3 className="mt-4 font-display text-3xl text-[#F2EFE9]">{extra.title}</h3>
-                  <p className="mt-2 text-xs leading-relaxed text-[#8C877E]">{extra.summary}</p>
-                </Link>
-              ))}
+
+                  <h3 className="mt-6 font-display text-4xl leading-none tracking-[0.02em] text-[#F2EFE9] md:text-5xl">
+                    {activePillar.title}
+                  </h3>
+                  <p className="mt-2 text-xs font-medium uppercase tracking-[0.16em] text-[#A7A196]">
+                    {activePillar.subtitle}
+                  </p>
+                  <p className="mt-5 max-w-md text-sm leading-relaxed text-[#CFCAC0]">
+                    {activePillar.summary}
+                  </p>
+
+                  {activePillar.protocol && activePillar.protocol.length > 0 && (
+                    <ul className="mt-6 space-y-2.5 border-t border-[#F2EFE9]/10 pt-5 text-xs text-[#CFCAC0]">
+                      {activePillar.protocol.map((line) => (
+                        <li key={line} className="flex items-start gap-2.5">
+                          <span className="mt-1.5 h-1 w-1 shrink-0 bg-[#C85A32]" />
+                          <span>{line}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+
+                  <div className="mt-8 flex flex-wrap items-center gap-4">
+                    <Link
+                      to="/programs"
+                      className="border border-[#F2EFE9]/25 px-6 py-3 text-xs font-medium uppercase tracking-[0.18em] text-[#F2EFE9] transition-colors hover:border-[#C85A32] hover:bg-[#C85A32] hover:text-[#0B0B0A]"
+                    >
+                      Inspect Curriculum
+                    </Link>
+                    <span className="text-[11px] uppercase tracking-[0.18em] text-[#5A564F] tabular-nums">
+                      0{pillarSlide + 2} / 0{carouselPillars.length + 1}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Image on Right Side with Smooth Cross-Fade Carousel Transition */}
+                <div className="order-1 lg:order-2 lg:col-span-7">
+                  <div className="relative aspect-[4/3] w-full overflow-hidden border border-[#F2EFE9]/14 bg-[#131311]">
+                    {carouselPillars.map((slide, idx) => {
+                      const active = idx === pillarSlide;
+                      return (
+                        <img
+                          key={slide.id}
+                          src={slide.image}
+                          alt={slide.title}
+                          className={`photo-grade absolute inset-0 h-full w-full object-cover transition-all duration-700 ease-out ${
+                            active
+                              ? "opacity-100 scale-100"
+                              : "pointer-events-none opacity-0 scale-[1.03]"
+                          }`}
+                        />
+                      );
+                    })}
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0B0B0A]/75 to-transparent" />
+                    <div className="pointer-events-none absolute bottom-4 left-5 right-5 flex items-center justify-between text-[10px] uppercase tracking-[0.2em] text-[#D8D3C8]">
+                      <span>{activePillar.cadence}</span>
+                      <span className="text-[#C85A32]">{activePillar.index}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           )}
         </div>
@@ -477,10 +523,10 @@ export function HomePage() {
                   <div className="mt-10 pt-4">
                     <Link
                       to={`/membership?tier=${tier.id}#apply`}
-                      className={`block w-full py-3.5 text-center text-xs font-semibold uppercase tracking-[0.18em] transition-colors ${
+                      className={`block w-full py-3.5 text-center text-xs font-semibold uppercase tracking-[0.18em] transition-all duration-300 ${
                         isHighlighted
-                          ? "bg-[#C85A32] text-[#0B0B0A] hover:bg-[#F2EFE9]"
-                          : "border border-[#0B0B0A] text-[#0B0B0A] hover:bg-[#0B0B0A] hover:text-[#F2EFE9]"
+                          ? "bg-[#C85A32] text-[#0B0B0A] hover:bg-[#F2EFE9] hover:shadow-[0_0_24px_rgba(200,90,50,0.45)]"
+                          : "border border-[#0B0B0A] text-[#0B0B0A] hover:bg-[#0B0B0A] hover:text-[#F2EFE9] hover:shadow-[0_0_20px_rgba(200,90,50,0.3)]"
                       }`}
                     >
                       Claim {tier.duration} Offer
@@ -497,7 +543,7 @@ export function HomePage() {
               <Link
                 key={tier.id}
                 to={`/membership?tier=${tier.id}#apply`}
-                className={`group package-tier flex items-center justify-between p-6 transition-colors duration-300 hover:bg-[#0B0B0A] hover:text-[#F2EFE9] ${
+                className={`group package-tier flex items-center justify-between p-6 transition-all duration-300 hover:bg-[#0B0B0A] hover:text-[#F2EFE9] ${
                   idx > 0 ? "border-t border-[#0B0B0A]/15 sm:border-l sm:border-t-0" : ""
                 }`}
               >

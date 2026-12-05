@@ -275,10 +275,10 @@ export function MembershipPage() {
                           .getElementById("apply")
                           ?.scrollIntoView({ behavior: "smooth" });
                       }}
-                      className={`w-full py-3.5 text-center text-xs font-semibold uppercase tracking-[0.18em] transition-colors ${
+                      className={`w-full py-3.5 text-center text-xs font-semibold uppercase tracking-[0.18em] transition-all duration-300 ${
                         isHighlighted
-                          ? "bg-[#C85A32] text-[#0B0B0A] hover:bg-[#F2EFE9]"
-                          : "border border-[#0B0B0A] text-[#0B0B0A] hover:bg-[#0B0B0A] hover:text-[#F2EFE9]"
+                          ? "bg-[#C85A32] text-[#0B0B0A] hover:bg-[#F2EFE9] hover:shadow-[0_0_24px_rgba(200,90,50,0.45)]"
+                          : "border border-[#0B0B0A] text-[#0B0B0A] hover:bg-[#0B0B0A] hover:text-[#F2EFE9] hover:shadow-[0_0_20px_rgba(200,90,50,0.3)]"
                       }`}
                     >
                       Select {tier.duration} ({tier.offerPrice})
@@ -365,8 +365,8 @@ export function MembershipPage() {
                         key={offer.id}
                         className={`group cursor-pointer border-l-2 transition-all duration-200 ${
                           isSelected
-                            ? "border-l-[#C85A32] bg-[#0B0B0A] text-[#F2EFE9]"
-                            : "border-l-transparent hover:border-l-[#C85A32] hover:bg-[#0B0B0A]/[0.05]"
+                            ? "border-l-[#C85A32] bg-[#0B0B0A] text-[#F2EFE9] shadow-[0_0_24px_rgba(200,90,50,0.22)]"
+                            : "border-l-transparent hover:border-l-[#C85A32] hover:bg-[#0B0B0A]/[0.05] hover:shadow-[inset_0_0_24px_rgba(200,90,50,0.08)]"
                         }`}
                         onClick={() => {
                           setSelectedTier(offer.id);

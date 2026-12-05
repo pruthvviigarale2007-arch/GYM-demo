@@ -79,7 +79,7 @@ export function AdminLoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col justify-between bg-[#0B0B0A] px-6 py-10 text-[#F2EFE9]">
+    <div className="admin-shell flex min-h-screen flex-col justify-between bg-[#0B0B0A] px-6 py-10 text-[#F2EFE9]">
       <div className="mx-auto flex w-full max-w-[1200px] items-center justify-between">
         <Link to="/" className="flex items-baseline gap-2.5">
           <span className="font-display text-3xl tracking-[0.14em]">KADRE</span>

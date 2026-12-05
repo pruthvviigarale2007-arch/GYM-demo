@@ -98,11 +98,12 @@
   border-color: rgba(11, 11, 10, 0.14);
 }
 
-/* Editorial Package Hover & Highlight Effects (No AI glows or rounded cards) */
+/* Editorial Package Hover & Glowing Highlight Effects */
 .package-tier {
   position: relative;
   transition: background-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
     border-color 0.35s ease,
+    box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1),
     transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -114,14 +115,50 @@
   right: 0;
   height: 3px;
   background-color: #C85A32;
+  box-shadow: 0 0 14px rgba(200, 90, 50, 0.65);
   transform: scaleX(0);
   transform-origin: left center;
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.package-tier:hover {
+  z-index: 10;
+  transform: translateY(-4px);
+  box-shadow: 0 20px 44px -10px rgba(200, 90, 50, 0.34),
+    0 0 26px rgba(200, 90, 50, 0.24),
+    inset 0 0 0 1px rgba(200, 90, 50, 0.45);
+}
+
+.package-tier-featured {
+  box-shadow: 0 0 28px rgba(200, 90, 50, 0.18);
+}
+
+.package-tier-featured:hover {
+  box-shadow: 0 22px 52px -8px rgba(200, 90, 50, 0.46),
+    0 0 36px rgba(200, 90, 50, 0.34),
+    inset 0 0 0 1px rgba(200, 90, 50, 0.65);
+}
+
 .package-tier:hover::before,
 .package-tier-featured::before {
   transform: scaleX(1);
+}
+
+/* Dedicated SaaS Typography for Admin Panel */
+.admin-shell {
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.admin-shell .font-display,
+.admin-shell h1,
+.admin-shell h2,
+.admin-shell h3 {
+  font-family: "Space Grotesk", sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.admin-shell .tabular-nums {
+  font-family: "JetBrains Mono", monospace;
 }
 
 /* Editorial Highlight Mark */

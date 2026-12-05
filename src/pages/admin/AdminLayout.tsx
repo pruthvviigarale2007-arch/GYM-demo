@@ -66,7 +66,7 @@ export function AdminLayout() {
   ].filter((item) => item.show);
 
   return (
-    <div className="min-h-screen bg-[#0B0B0A] text-[#F2EFE9]">
+    <div className="admin-shell min-h-screen bg-[#0B0B0A] text-[#F2EFE9]">
       <div className="flex min-h-screen flex-col lg:flex-row">
         {/* Compact Admin Sidebar */}
         <aside className="flex w-full shrink-0 flex-col justify-between border-b border-[#F2EFE9]/12 bg-[#111110] lg:w-[240px] lg:border-b-0 lg:border-r">
