@@ -20,16 +20,15 @@ export function HomePage() {
     setLoopFade(nearEnd || nearStart);
   };
   const programs = data.programs;
-  const strength = programs[0];
-  const carouselPillars = programs.slice(1);
+  const carouselPillars = programs;
 
   useEffect(() => {
     if (carouselPillars.length <= 1 || carouselPaused) return;
     const timer = window.setInterval(() => {
       setPillarSlide((prev) => (prev + 1) % carouselPillars.length);
-    }, 5200);
+    }, 5000);
     return () => window.clearInterval(timer);
-  }, [carouselPillars.length, carouselPaused]);
+  }, [carouselPillars.length, carouselPaused, pillarSlide]);
 
   const activePillar =
     carouselPillars[pillarSlide % Math.max(1, carouselPillars.length)];
@@ -230,58 +229,14 @@ export function HomePage() {
             </div>
           </div>
 
-          {/* Program 01: Wide 16:9 panoramic block */}
-          <div className="mt-16 grid grid-cols-1 items-end gap-10 lg:grid-cols-12">
-            <div className="group overflow-hidden lg:col-span-8">
-              <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#131311]">
-                <img
-                  src={strength.image}
-                  alt={strength.title}
-                  className="photo-grade photo-grade-zoom h-full w-full object-cover"
-                />
-              </div>
-            </div>
-
-            <div className="lg:col-span-4 lg:pb-2">
-              <div className="flex items-center justify-between border-b border-[#F2EFE9]/14 pb-3 text-[11px] uppercase tracking-[0.2em] text-[#8C877E]">
-                <span className="text-[#C85A32]">{strength.index}</span>
-                <span>{strength.cadence} · {strength.ratio}</span>
-              </div>
-              <h3 className="mt-5 font-display text-4xl leading-none tracking-[0.02em] md:text-5xl">
-                {strength.title}
-              </h3>
-              <p className="mt-2 text-xs font-medium uppercase tracking-[0.16em] text-[#A7A196]">
-                {strength.subtitle}
-              </p>
-              <p className="mt-4 text-sm leading-relaxed text-[#8C877E]">
-                {strength.summary}
-              </p>
-              <ul className="mt-5 space-y-2 border-t border-[#F2EFE9]/10 pt-4 text-xs text-[#CFCAC0]">
-                {strength.protocol.map((line) => (
-                  <li key={line} className="flex items-start gap-2.5">
-                    <span className="mt-1.5 h-1 w-1 shrink-0 bg-[#C85A32]" />
-                    <span>{line}</span>
-                  </li>
-                ))}
-              </ul>
-              <Link
-                to="/programs"
-                className="editorial-link mt-6 inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.18em] text-[#F2EFE9]"
-              >
-                View Block Schedule
-                <ArrowRight className="h-3.5 w-3.5 text-[#C85A32]" />
-              </Link>
-            </div>
-          </div>
-
-          {/* Programs 02, 03, 04 Carousel: Bio on Left, Image on Right */}
+          {/* All Four Pillars Carousel: Written Bio on Left, Image on Right, Auto 5s */}
           {carouselPillars.length > 0 && activePillar && (
             <div
               onMouseEnter={() => setCarouselPaused(true)}
               onMouseLeave={() => setCarouselPaused(false)}
-              className="mt-20 border-t border-[#F2EFE9]/14 pt-16 lg:mt-24"
+              className="mt-12"
             >
-              <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+              <div className="mb-10 flex flex-wrap items-center justify-between gap-4">
                 <div className="flex flex-wrap items-center gap-2">
                   {carouselPillars.map((item, idx) => {
                     const active = idx === pillarSlide;
@@ -290,7 +245,7 @@ export function HomePage() {
                         key={item.id}
                         type="button"
                         onClick={() => setPillarSlide(idx)}
-                        className={`border px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] transition-all duration-300 ${
+                        className={`border px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] transition-all duration-300 ${
                           active
                             ? "border-[#C85A32] bg-[#C85A32] text-[#0B0B0A] shadow-[0_0_18px_rgba(200,90,50,0.4)]"
                             : "border-[#F2EFE9]/20 text-[#8C877E] hover:border-[#F2EFE9]/60 hover:text-[#F2EFE9]"
@@ -333,7 +288,7 @@ export function HomePage() {
               </div>
 
               <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
-                {/* Bio on Left Side */}
+                {/* Written Bio & Protocol on Left Side */}
                 <div className="order-2 lg:order-1 lg:col-span-5">
                   <div className="flex items-center justify-between border-b border-[#F2EFE9]/14 pb-3 text-[11px] uppercase tracking-[0.2em] text-[#8C877E]">
                     <span className="text-[#C85A32]">{activePillar.index}</span>
@@ -371,14 +326,14 @@ export function HomePage() {
                       Inspect Curriculum
                     </Link>
                     <span className="text-[11px] uppercase tracking-[0.18em] text-[#5A564F] tabular-nums">
-                      0{pillarSlide + 2} / 0{carouselPillars.length + 1}
+                      0{pillarSlide + 1} / 0{carouselPillars.length}
                     </span>
                   </div>
                 </div>
 
-                {/* Image on Right Side with Smooth Cross-Fade Carousel Transition */}
+                {/* Image on Right Side with Smooth 5s Cross-Fade Carousel */}
                 <div className="order-1 lg:order-2 lg:col-span-7">
-                  <div className="relative aspect-[4/3] w-full overflow-hidden border border-[#F2EFE9]/14 bg-[#131311]">
+                  <div className="relative aspect-[16/10] w-full overflow-hidden border border-[#F2EFE9]/14 bg-[#131311]">
                     {carouselPillars.map((slide, idx) => {
                       const active = idx === pillarSlide;
                       return (
@@ -394,7 +349,7 @@ export function HomePage() {
                         />
                       );
                     })}
-                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0B0B0A]/75 to-transparent" />
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0B0B0A]/80 to-transparent" />
                     <div className="pointer-events-none absolute bottom-4 left-5 right-5 flex items-center justify-between text-[10px] uppercase tracking-[0.2em] text-[#D8D3C8]">
                       <span>{activePillar.cadence}</span>
                       <span className="text-[#C85A32]">{activePillar.index}</span>
