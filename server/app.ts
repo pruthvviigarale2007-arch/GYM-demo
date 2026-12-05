@@ -7,14 +7,22 @@ import {
   signSessionToken,
   type AdminRole,
 } from "./auth";
-import { db, hashPassword, seedDatabase, verifyPassword } from "./db";
+import { db, ensureDbReady, hashPassword, verifyPassword } from "./db";
 import { adminRouter } from "./routes/admin";
 import { publicRouter } from "./routes/public";
 
-seedDatabase();
-
 export const app = express();
 app.use(express.json({ limit: "8mb" }));
+app.use(async (_req, res, next) => {
+  try {
+    await ensureDbReady();
+    next();
+  } catch (err) {
+    res.status(500).json({
+      error: err instanceof Error ? err.message : "Database initialization failed",
+    });
+  }
+});
 
 function cookieAttrs(req: express.Request, maxAgeSeconds: number): string {
   const isHttps =

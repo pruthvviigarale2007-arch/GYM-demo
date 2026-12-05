@@ -1,17 +1,101 @@
 import crypto from "node:crypto";
+import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const DB_PATH = process.env.VERCEL
   ? path.join(os.tmpdir(), "kadre.db")
   : path.join(__dirname, "kadre.db");
-export const db = new DatabaseSync(DB_PATH);
 
-db.exec("PRAGMA journal_mode = WAL;");
-db.exec("PRAGMA foreign_keys = ON;");
+export interface StatementLike {
+  get: (...params: unknown[]) => unknown;
+  all: (...params: unknown[]) => unknown[];
+  run: (...params: unknown[]) => { lastInsertRowid: number | bigint; changes?: number };
+}
+
+export interface DbLike {
+  exec: (sql: string) => void;
+  prepare: (sql: string) => StatementLike;
+}
+
+let activeBackend: DbLike | null = null;
+let readyPromise: Promise<void> | null = null;
+
+function createSqlJsWrapper(sqlDb: {
+  exec: (sql: string) => Array<{ values: unknown[][] }>;
+  run: (sql: string, params?: unknown[]) => void;
+  prepare: (sql: string) => {
+    bind: (params?: unknown[]) => boolean;
+    step: () => boolean;
+    getAsObject: () => Record<string, unknown>;
+    free: () => boolean;
+  };
+  export: () => Uint8Array;
+  getRowsModified: () => number;
+}): DbLike {
+  const persist = () => {
+    try {
+      fs.writeFileSync(DB_PATH, Buffer.from(sqlDb.export()));
+    } catch {
+      // Ignore ephemeral persistence failure if /tmp is unavailable
+    }
+  };
+
+  return {
+    exec(sql: string) {
+      sqlDb.exec(sql);
+      persist();
+    },
+    prepare(sql: string): StatementLike {
+      return {
+        get(...params: unknown[]) {
+          const stmt = sqlDb.prepare(sql);
+          try {
+            if (params.length > 0) stmt.bind(params);
+            if (!stmt.step()) return undefined;
+            return stmt.getAsObject();
+          } finally {
+            stmt.free();
+          }
+        },
+        all(...params: unknown[]) {
+          const stmt = sqlDb.prepare(sql);
+          const rows: Record<string, unknown>[] = [];
+          try {
+            if (params.length > 0) stmt.bind(params);
+            while (stmt.step()) {
+              rows.push(stmt.getAsObject());
+            }
+            return rows;
+          } finally {
+            stmt.free();
+          }
+        },
+        run(...params: unknown[]) {
+          sqlDb.run(sql, params);
+          const rowRes = sqlDb.exec("SELECT last_insert_rowid()");
+          const lastId = Number(rowRes[0]?.values?.[0]?.[0] ?? 0);
+          const changes = sqlDb.getRowsModified();
+          persist();
+          return { lastInsertRowid: lastId, changes };
+        },
+      };
+    },
+  };
+}
+
+export const db: DbLike = {
+  exec(sql: string) {
+    if (!activeBackend) throw new Error("Database not initialized");
+    activeBackend.exec(sql);
+  },
+  prepare(sql: string) {
+    if (!activeBackend) throw new Error("Database not initialized");
+    return activeBackend.prepare(sql);
+  },
+};
 
 export function hashPassword(password: string, existingSalt?: string) {
   const salt = existingSalt || crypto.randomBytes(16).toString("hex");
@@ -219,7 +303,6 @@ export function seedDatabase() {
   const now = new Date().toISOString();
   const today = isoDateOffset(0);
 
-  // 1. Seed Admins (passwords read from env or safe local dev defaults hashed at runtime)
   const adminSeeds = [
     {
       email: "admin@kadre.club",
@@ -249,7 +332,6 @@ export function seedDatabase() {
     insertAdmin.run(a.email, a.name, a.role, hash, salt, now);
   }
 
-  // 2. Seed Membership Plans (from user's exact flyer)
   const plans = [
     {
       id: "1-month",
@@ -350,7 +432,7 @@ export function seedDatabase() {
         "Two 12-week strength & cardio periodization blocks",
         "Dedicated Diet & Nutrition protocol updates",
         "Quarterly Doctor Consultation & mobility review",
-        "Member dashboard access",
+        "User Panel access",
       ],
       pt_sessions: 4,
       access_restrictions: "Unrestricted Mixed & Ladies Hours",
@@ -372,7 +454,7 @@ export function seedDatabase() {
         "Annual periodized programming (4 full blocks)",
         "Ongoing Diet & Nutrition + Doctor Consultations",
         "Priority slot booking for Personal Training",
-        "Full Member Portal attendance & plan record",
+        "Full User Panel attendance & plan record",
       ],
       pt_sessions: 8,
       access_restrictions: "Unrestricted VIP Access",
@@ -406,7 +488,6 @@ export function seedDatabase() {
     );
   }
 
-  // 3. Seed Trainers
   const trainers = [
     {
       id: "marcus-vance",
@@ -472,7 +553,6 @@ export function seedDatabase() {
     );
   }
 
-  // 4. Seed Programs
   const programs = [
     {
       id: "strength-training",
@@ -561,7 +641,7 @@ export function seedDatabase() {
       protocol: [
         "Individualized movement & strength screening",
         "Dedicated coach oversight every repetition",
-        "Integrated attendance & program record in Portal",
+        "Integrated attendance & program record in User Panel",
       ],
       availability: "Limited · 4 Coach Slots",
       aspect_class: "aspect-[3/2]",
@@ -596,7 +676,6 @@ export function seedDatabase() {
     );
   }
 
-  // 5. Seed Weekly Sessions
   const sessions = [
     ["s1", "strength-training", "Monday", "06:00 AM", "Mixed", "Strength", "General & Structural Strength — Lower", "Marcus Vance", "Platform Bay 01", 6, 2],
     ["s2", "cardio-weight-loss", "Monday", "11:30 AM", "Ladies Only", "Conditioning", "Ladies Only — Strength & Weight Loss", "Elena Rostova", "Main Floor (Ladies Window)", 8, 3],
@@ -617,7 +696,6 @@ export function seedDatabase() {
     insertSession.run(...(s as [string, string, string, string, string, string, string, string, string, number, number]));
   }
 
-  // 6. Seed 10 Realistic Members
   const memberSeeds = [
     {
       code: "KDR-0184",
@@ -875,7 +953,6 @@ export function seedDatabase() {
     );
   });
 
-  // Extra historical payments over the last 4 months for meaningful revenue charts
   const historicalPayments = [
     [1, "6-months", "6 Months Special Offer", 5000, "Paid", "UPI", isoDateOffset(-115), "KDR-INV-2026-091"],
     [2, "3-months", "3 Months Special Offer", 2500, "Paid", "Card", isoDateOffset(-88), "KDR-INV-2026-102"],
@@ -888,7 +965,6 @@ export function seedDatabase() {
     insertPayment.run(...(hp as [number, string, string, number, string, string, string, string]));
   }
 
-  // 7. Seed Attendance across last 10 days including today
   const insertAttendance = db.prepare(`
     INSERT INTO attendance (member_id, date, check_in_time, check_out_time, timing_window, status_snapshot, overridden_by, note)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
@@ -915,7 +991,6 @@ export function seedDatabase() {
     insertAttendance.run(...(a as [number, string, string, string | null, string, string, string | null, string]));
   }
 
-  // 8. Seed Inquiries & Audit Logs
   db.prepare(`
     INSERT INTO inquiries (type, name, email, phone, target_selection, timing_window, notes, status, created_at)
     VALUES
@@ -930,4 +1005,57 @@ export function seedDatabase() {
       ('manager@kadre.club', 'gym_manager', 'ENROLL', 'member', 'KDR-0193', 'Enrolled Zoya Khan on 6 Months Special Offer (₹5,000)', ?),
       ('staff@kadre.club', 'staff', 'CHECK_IN', 'attendance', 'KDR-0184', 'Checked in Julian Mercer for Morning Mixed window', ?)
   `).run(isoDateOffset(-2) + "T09:00:00Z", isoDateOffset(-1) + "T11:30:00Z", today + "T06:12:00Z");
+}
+
+export async function ensureDbReady(): Promise<void> {
+  if (activeBackend) return;
+  if (readyPromise) return readyPromise;
+
+  readyPromise = (async () => {
+    // Use native node:sqlite locally when available, and pure-JS sql-wasm-inline on Vercel / older Node
+    if (!process.env.VERCEL) {
+      try {
+        const builtinName = "node:" + "sqlite";
+        const mod = (await import(/* @vite-ignore */ builtinName)) as {
+          DatabaseSync: new (p: string) => DbLike;
+        };
+        const nativeDb = new mod.DatabaseSync(DB_PATH);
+        nativeDb.exec("PRAGMA journal_mode = WAL;");
+        nativeDb.exec("PRAGMA foreign_keys = ON;");
+        activeBackend = nativeDb;
+        seedDatabase();
+        return;
+      } catch {
+        // Fall through to sql-wasm-inline
+      }
+    }
+
+    const sqlMod = await import("sql.js/dist/sql-wasm-inline.js");
+    const initSqlJs = (sqlMod.default || sqlMod) as () => Promise<{
+      Database: new (data?: Uint8Array) => {
+        exec: (sql: string) => Array<{ values: unknown[][] }>;
+        run: (sql: string, params?: unknown[]) => void;
+        prepare: (sql: string) => {
+          bind: (params?: unknown[]) => boolean;
+          step: () => boolean;
+          getAsObject: () => Record<string, unknown>;
+          free: () => boolean;
+        };
+        export: () => Uint8Array;
+        getRowsModified: () => number;
+      };
+    }>;
+
+    const SQL = await initSqlJs();
+    let existingBytes: Uint8Array | undefined;
+    if (fs.existsSync(DB_PATH)) {
+      existingBytes = new Uint8Array(fs.readFileSync(DB_PATH));
+    }
+    const sqlDb = new SQL.Database(existingBytes);
+    sqlDb.exec("PRAGMA foreign_keys = ON;");
+    activeBackend = createSqlJsWrapper(sqlDb);
+    seedDatabase();
+  })();
+
+  return readyPromise;
 }

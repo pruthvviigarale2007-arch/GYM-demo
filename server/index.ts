@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import express from "express";
 import { app } from "./app";
+import { ensureDbReady } from "./db";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.join(__dirname, "..");
@@ -23,6 +24,8 @@ if (fs.existsSync(DIST_DIR)) {
 }
 
 const PORT = Number(process.env.PORT || 4173);
-app.listen(PORT, "127.0.0.1", () => {
-  console.log(`KADRE full-stack server running at http://127.0.0.1:${PORT}/`);
+ensureDbReady().then(() => {
+  app.listen(PORT, "127.0.0.1", () => {
+    console.log(`KADRE full-stack server running at http://127.0.0.1:${PORT}/`);
+  });
 });

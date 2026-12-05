@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { db } from "../db";
-import { FACILITIES, GYM_TIMINGS } from "../../src/data/clubData";
+import { FACILITIES, GYM_TIMINGS } from "../constants";
 
 export const publicRouter = Router();
 
