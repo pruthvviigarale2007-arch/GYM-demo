@@ -289,7 +289,7 @@ export function HomePage() {
 
               <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
                 {/* Written Bio & Protocol on Left Side */}
-                <div className="order-2 lg:order-1 lg:col-span-5">
+                <div className="order-2 lg:order-1 lg:col-span-7">
                   <div className="flex items-center justify-between border-b border-[#F2EFE9]/14 pb-3 text-[11px] uppercase tracking-[0.2em] text-[#8C877E]">
                     <span className="text-[#C85A32]">{activePillar.index}</span>
                     <span>
@@ -303,7 +303,7 @@ export function HomePage() {
                   <p className="mt-2 text-xs font-medium uppercase tracking-[0.16em] text-[#A7A196]">
                     {activePillar.subtitle}
                   </p>
-                  <p className="mt-5 max-w-md text-sm leading-relaxed text-[#CFCAC0]">
+                  <p className="mt-5 max-w-xl text-sm leading-relaxed text-[#CFCAC0]">
                     {activePillar.summary}
                   </p>
 
@@ -331,9 +331,9 @@ export function HomePage() {
                   </div>
                 </div>
 
-                {/* Image on Right Side with Smooth 5s Cross-Fade Carousel */}
-                <div className="order-1 lg:order-2 lg:col-span-7">
-                  <div className="relative aspect-[16/10] w-full overflow-hidden border border-[#F2EFE9]/14 bg-[#131311]">
+                {/* Compact Image on Right Side with Smooth 5s Cross-Fade Carousel */}
+                <div className="order-1 flex lg:order-2 lg:col-span-5 lg:justify-end">
+                  <div className="relative aspect-[4/3] w-full max-w-[380px] overflow-hidden border border-[#F2EFE9]/14 bg-[#131311]">
                     {carouselPillars.map((slide, idx) => {
                       const active = idx === pillarSlide;
                       return (
