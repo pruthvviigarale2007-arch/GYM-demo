@@ -292,6 +292,10 @@ function isoDateOffset(daysOffset: number): string {
 export function seedDatabase() {
   initSchema();
 
+  db.exec(
+    "UPDATE admins SET email = REPLACE(email, '@kadre.club', '@kadrefitness.com') WHERE email LIKE '%@kadre.club';"
+  );
+
   const existingAdmins = db
     .prepare("SELECT COUNT(*) as count FROM admins")
     .get() as { count: number };
@@ -305,19 +309,19 @@ export function seedDatabase() {
 
   const adminSeeds = [
     {
-      email: "admin@kadre.club",
+      email: "admin@kadrefitness.com",
       name: "Arjun Kulkarni",
       role: "super_admin",
       password: process.env.KADRE_ADMIN_PASS || "KadreAdmin!2026",
     },
     {
-      email: "manager@kadre.club",
+      email: "manager@kadrefitness.com",
       name: "Meera Deshmukh",
       role: "gym_manager",
       password: process.env.KADRE_MANAGER_PASS || "KadreManager!2026",
     },
     {
-      email: "staff@kadre.club",
+      email: "staff@kadrefitness.com",
       name: "Rohan Verma",
       role: "staff",
       password: process.env.KADRE_STAFF_PASS || "KadreStaff!2026",
@@ -1001,9 +1005,9 @@ export function seedDatabase() {
   db.prepare(`
     INSERT INTO audit_logs (actor_email, actor_role, action, entity_type, entity_id, summary, created_at)
     VALUES
-      ('admin@kadre.club', 'super_admin', 'SEED', 'system', 'init', 'Initialized KADRE club database & seasonal INR plans', ?),
-      ('manager@kadre.club', 'gym_manager', 'ENROLL', 'member', 'KDR-0193', 'Enrolled Zoya Khan on 6 Months Special Offer (₹5,000)', ?),
-      ('staff@kadre.club', 'staff', 'CHECK_IN', 'attendance', 'KDR-0184', 'Checked in Julian Mercer for Morning Mixed window', ?)
+      ('admin@kadrefitness.com', 'super_admin', 'SEED', 'system', 'init', 'Initialized KADRE club database & seasonal INR plans', ?),
+      ('manager@kadrefitness.com', 'gym_manager', 'ENROLL', 'member', 'KDR-0193', 'Enrolled Zoya Khan on 6 Months Special Offer (₹5,000)', ?),
+      ('staff@kadrefitness.com', 'staff', 'CHECK_IN', 'attendance', 'KDR-0184', 'Checked in Julian Mercer for Morning Mixed window', ?)
   `).run(isoDateOffset(-2) + "T09:00:00Z", isoDateOffset(-1) + "T11:30:00Z", today + "T06:12:00Z");
 }
 

@@ -139,7 +139,7 @@ export function AdminLoginPage() {
                 autoComplete="username"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="name@kadre.club"
+                placeholder="name@kadrefitness.com"
                 className="mt-2 w-full border border-[#F2EFE9]/20 bg-[#0B0B0A] px-3.5 py-3 text-sm text-[#F2EFE9] placeholder-[#5A564F] focus:border-[#C85A32] focus:outline-none"
               />
             </div>
@@ -205,7 +205,7 @@ export function AdminLoginPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="name@kadre.club"
+                placeholder="name@kadrefitness.com"
                 className="mt-2 w-full border border-[#F2EFE9]/20 bg-[#0B0B0A] px-3.5 py-3 text-sm text-[#F2EFE9] placeholder-[#5A564F] focus:border-[#C85A32] focus:outline-none"
               />
             </div>

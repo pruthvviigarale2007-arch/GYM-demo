@@ -72,7 +72,7 @@ export const CLUB_INFO = {
   hours: "05:00 AM – 11:00 PM · Ladies Only 11:00 AM – 2:00 PM",
   memberCap: "Special Membership Offers Open",
   established: "Est. 2019",
-  email: "admissions@kadre.club",
+  email: "admissions@kadrefitness.com",
   phone: "+91 98200 41800",
 };
 

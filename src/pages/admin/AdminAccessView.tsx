@@ -188,7 +188,7 @@ export function AdminAccessView() {
                 <input
                   required
                   type="email"
-                  placeholder="Email (e.g. desk@kadre.club)"
+                  placeholder="Email (e.g. desk@kadrefitness.com)"
                   value={newStaff.email}
                   onChange={(e) => setNewStaff((p) => ({ ...p, email: e.target.value }))}
                   className="w-full border border-[#F2EFE9]/20 bg-[#0B0B0A] px-3 py-2 text-xs text-[#F2EFE9]"
