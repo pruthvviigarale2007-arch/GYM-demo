@@ -263,7 +263,7 @@ export function ProgramsPage() {
                   return (
                     <tr
                       key={session.id}
-                      className="transition-colors hover:bg-[#0B0B0A]/[0.03]"
+                      className="group border-l-2 border-l-transparent transition-all duration-200 hover:border-l-[#C85A32] hover:bg-[#0B0B0A]/[0.045]"
                     >
                       <td className="py-5 pr-4 tabular-nums">
                         <span className="font-semibold text-[#0B0B0A]">

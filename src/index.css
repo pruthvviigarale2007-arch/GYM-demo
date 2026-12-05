@@ -97,3 +97,63 @@
 .border-hairline-light {
   border-color: rgba(11, 11, 10, 0.14);
 }
+
+/* Editorial Package Hover & Highlight Effects (No AI glows or rounded cards) */
+.package-tier {
+  position: relative;
+  transition: background-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.35s ease,
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.package-tier::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background-color: #C85A32;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.package-tier:hover::before,
+.package-tier-featured::before {
+  transform: scaleX(1);
+}
+
+/* Editorial Highlight Mark */
+.highlight-mark {
+  background-color: rgba(200, 90, 50, 0.14);
+  box-shadow: inset 0 -1px 0 0 #C85A32;
+  padding: 0.05em 0.25em;
+}
+
+/* Facility & List Row Accent Bar */
+.facility-item {
+  position: relative;
+  transition: background-color 0.3s ease, padding-left 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.facility-item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 1.25rem;
+  bottom: 1.25rem;
+  width: 2px;
+  background-color: #C85A32;
+  transform: scaleY(0);
+  transform-origin: top center;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.facility-item:hover::before {
+  transform: scaleY(1);
+}
+
+.facility-item:hover {
+  background-color: rgba(11, 11, 10, 0.035);
+}

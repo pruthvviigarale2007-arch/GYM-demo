@@ -154,7 +154,8 @@ export function HomePage() {
 
             <div className="lg:col-span-8">
               <h2 className="font-display text-4xl leading-[0.94] tracking-[0.015em] text-[#0B0B0A] sm:text-5xl md:text-6xl">
-                TRAINING TREATED AS A CRAFT, BACKED BY CLINICAL SUPPORT.
+                TRAINING TREATED AS A CRAFT, BACKED BY{" "}
+                <span className="highlight-mark">CLINICAL SUPPORT</span>.
               </h2>
 
               <p className="mt-7 max-w-2xl text-base leading-relaxed text-[#3A3833]">
@@ -164,17 +165,17 @@ export function HomePage() {
                 doctor consultations.
               </p>
 
-              {/* 7 Core Facilities — Hairline Index */}
+              {/* 7 Core Facilities — Hairline Index with Accent Hover */}
               <div className="mt-12 grid grid-cols-1 border-t border-[#0B0B0A]/15 sm:grid-cols-2">
                 {FACILITIES.map((item, idx) => (
                   <div
                     key={item.code}
-                    className={`border-b border-[#0B0B0A]/15 py-5 ${
-                      idx % 2 === 1 ? "sm:border-l sm:pl-6" : "sm:pr-6"
+                    className={`group facility-item border-b border-[#0B0B0A]/15 py-5 pl-3 hover:pl-4 ${
+                      idx % 2 === 1 ? "sm:border-l sm:pl-6 sm:hover:pl-7" : "sm:pr-6"
                     }`}
                   >
                     <div className="flex items-baseline justify-between">
-                      <span className="text-sm font-semibold uppercase tracking-[0.12em] text-[#0B0B0A]">
+                      <span className="text-sm font-semibold uppercase tracking-[0.12em] text-[#0B0B0A] transition-colors group-hover:text-[#C85A32]">
                         {item.name}
                       </span>
                       <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#C85A32] tabular-nums">
@@ -387,30 +388,48 @@ export function HomePage() {
               return (
                 <div
                   key={tier.id}
-                  className={`flex flex-col justify-between p-8 md:p-10 ${
+                  className={`group package-tier flex flex-col justify-between p-8 md:p-10 ${
                     idx > 0 ? "border-t border-[#0B0B0A]/15 lg:border-l lg:border-t-0" : ""
                   } ${
                     isHighlighted
-                      ? "relative bg-[#0B0B0A] text-[#F2EFE9] border-t-[3px] border-t-[#C85A32]"
-                      : "bg-transparent text-[#0B0B0A]"
+                      ? "package-tier-featured bg-[#0B0B0A] text-[#F2EFE9] hover:bg-[#141311]"
+                      : "bg-transparent text-[#0B0B0A] hover:bg-[#E7E2D6]"
                   }`}
                 >
                   <div>
                     <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-[0.22em]">
-                      <span className={isHighlighted ? "text-[#C85A32]" : "text-[#5A564F]"}>
+                      <span
+                        className={
+                          isHighlighted
+                            ? "text-[#C85A32]"
+                            : "text-[#5A564F] transition-colors group-hover:text-[#C85A32]"
+                        }
+                      >
                         {tier.code}
                       </span>
-                      <span className={isHighlighted ? "text-[#8C877E]" : "text-[#5A564F]"}>
+                      <span
+                        className={`px-2 py-0.5 ${
+                          isHighlighted
+                            ? "bg-[#C85A32]/15 text-[#C85A32]"
+                            : "text-[#5A564F]"
+                        }`}
+                      >
                         {tier.allocation}
                       </span>
                     </div>
 
-                    <h3 className="mt-6 font-display text-4xl leading-none tracking-[0.02em]">
+                    <h3 className="mt-6 font-display text-4xl leading-none tracking-[0.02em] transition-transform duration-300 group-hover:translate-x-0.5">
                       {tier.duration}
                     </h3>
 
                     <div className="mt-7 flex items-baseline gap-3 border-b border-current/15 pb-7">
-                      <span className="font-display text-6xl leading-none tracking-[0.01em] tabular-nums md:text-7xl">
+                      <span
+                        className={`font-display text-6xl leading-none tracking-[0.01em] tabular-nums transition-colors duration-300 md:text-7xl ${
+                          isHighlighted
+                            ? "text-[#F2EFE9] group-hover:text-[#C85A32]"
+                            : "text-[#0B0B0A] group-hover:text-[#C85A32]"
+                        }`}
+                      >
                         {tier.offerPrice}
                       </span>
                       <div className="flex flex-col">
@@ -478,24 +497,24 @@ export function HomePage() {
               <Link
                 key={tier.id}
                 to={`/membership?tier=${tier.id}#apply`}
-                className={`group flex items-center justify-between p-6 transition-colors hover:bg-[#0B0B0A]/[0.04] ${
+                className={`group package-tier flex items-center justify-between p-6 transition-colors duration-300 hover:bg-[#0B0B0A] hover:text-[#F2EFE9] ${
                   idx > 0 ? "border-t border-[#0B0B0A]/15 sm:border-l sm:border-t-0" : ""
                 }`}
               >
                 <div>
-                  <div className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#5A564F]">
+                  <div className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#5A564F] transition-colors group-hover:text-[#8C877E]">
                     {tier.duration}
                   </div>
                   <div className="mt-1 flex items-baseline gap-2.5 tabular-nums">
-                    <span className="font-display text-3xl text-[#0B0B0A]">
+                    <span className="font-display text-3xl text-[#0B0B0A] transition-colors group-hover:text-[#F2EFE9]">
                       {tier.offerPrice}
                     </span>
-                    <span className="text-xs text-[#5A564F] line-through">
+                    <span className="text-xs text-[#5A564F] line-through transition-colors group-hover:text-[#8C877E]">
                       {tier.regularPrice}
                     </span>
                   </div>
                 </div>
-                <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#C85A32] group-hover:underline">
+                <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#C85A32] transition-transform duration-300 group-hover:translate-x-1">
                   {tier.savings} →
                 </span>
               </Link>
@@ -549,8 +568,8 @@ export function HomePage() {
                     className="photo-grade photo-grade-zoom h-full w-full object-cover object-top"
                   />
                 </div>
-                <div className="mt-5 flex items-baseline justify-between border-b border-[#F2EFE9]/14 pb-3">
-                  <h3 className="font-display text-3xl leading-none tracking-[0.03em] text-[#F2EFE9]">
+                <div className="mt-5 flex items-baseline justify-between border-b border-[#F2EFE9]/14 pb-3 transition-colors group-hover:border-[#C85A32]">
+                  <h3 className="font-display text-3xl leading-none tracking-[0.03em] text-[#F2EFE9] transition-colors group-hover:text-[#C85A32]">
                     {trainer.name}
                   </h3>
                   <span className="text-[10px] font-medium uppercase tracking-[0.2em] text-[#C85A32]">
