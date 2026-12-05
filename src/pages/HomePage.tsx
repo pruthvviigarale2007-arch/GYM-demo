@@ -10,7 +10,6 @@ export function HomePage() {
   const [videoReady, setVideoReady] = useState(false);
   const [loopFade, setLoopFade] = useState(false);
   const [pillarSlide, setPillarSlide] = useState(0);
-  const [carouselPaused, setCarouselPaused] = useState(false);
 
   const handleVideoTimeUpdate = () => {
     const el = videoRef.current;
@@ -23,12 +22,12 @@ export function HomePage() {
   const carouselPillars = programs;
 
   useEffect(() => {
-    if (carouselPillars.length <= 1 || carouselPaused) return;
+    if (carouselPillars.length <= 1) return;
     const timer = window.setInterval(() => {
       setPillarSlide((prev) => (prev + 1) % carouselPillars.length);
     }, 5000);
     return () => window.clearInterval(timer);
-  }, [carouselPillars.length, carouselPaused, pillarSlide]);
+  }, [carouselPillars.length, pillarSlide]);
 
   const activePillar =
     carouselPillars[pillarSlide % Math.max(1, carouselPillars.length)];
@@ -229,13 +228,9 @@ export function HomePage() {
             </div>
           </div>
 
-          {/* All Four Pillars Carousel: Written Bio on Left, Image on Right, Auto 5s */}
+          {/* All Four Pillars Carousel: Written Bio on Left, Compact Image on Right, Auto 5s */}
           {carouselPillars.length > 0 && activePillar && (
-            <div
-              onMouseEnter={() => setCarouselPaused(true)}
-              onMouseLeave={() => setCarouselPaused(false)}
-              className="mt-12"
-            >
+            <div className="mt-12">
               <div className="mb-10 flex flex-wrap items-center justify-between gap-4">
                 <div className="flex flex-wrap items-center gap-2">
                   {carouselPillars.map((item, idx) => {
@@ -353,6 +348,12 @@ export function HomePage() {
                     <div className="pointer-events-none absolute bottom-4 left-5 right-5 flex items-center justify-between text-[10px] uppercase tracking-[0.2em] text-[#D8D3C8]">
                       <span>{activePillar.cadence}</span>
                       <span className="text-[#C85A32]">{activePillar.index}</span>
+                    </div>
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-[#F2EFE9]/15">
+                      <div
+                        key={pillarSlide}
+                        className="pillar-progress-bar h-full w-full bg-[#C85A32]"
+                      />
                     </div>
                   </div>
                 </div>

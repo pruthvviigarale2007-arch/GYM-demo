@@ -113,8 +113,8 @@ export function AdminDashboardView() {
           <div className="text-[10px] font-medium uppercase tracking-[0.2em] text-[#8C877E]">
             Live SQLite Operations Overview
           </div>
-          <h1 className="mt-1 font-display text-3xl leading-none tracking-[0.03em]">
-            ADMIN DASHBOARD
+          <h1 className="mt-1 font-display text-2xl font-semibold leading-none tracking-tight">
+            Admin Dashboard
           </h1>
         </div>
 

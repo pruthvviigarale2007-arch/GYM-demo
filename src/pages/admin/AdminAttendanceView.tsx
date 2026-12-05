@@ -110,8 +110,8 @@ export function AdminAttendanceView() {
           <div className="text-[10px] font-medium uppercase tracking-[0.2em] text-[#8C877E]">
             Check-In · Check-Out · QR Verification
           </div>
-          <h1 className="mt-1 font-display text-3xl leading-none tracking-[0.03em]">
-            ATTENDANCE MANAGEMENT
+          <h1 className="mt-1 font-display text-2xl font-semibold leading-none tracking-tight">
+            Attendance Management
           </h1>
         </div>
         <a

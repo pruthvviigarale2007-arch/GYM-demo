@@ -132,8 +132,8 @@ export function AdminTrainersView() {
           <div className="text-[10px] font-medium uppercase tracking-[0.2em] text-[#8C877E]">
             Live Public Sync · Coaching Directorate
           </div>
-          <h1 className="mt-1 font-display text-3xl leading-none tracking-[0.03em]">
-            TRAINER MANAGEMENT
+          <h1 className="mt-1 font-display text-2xl font-semibold leading-none tracking-tight">
+            Trainer Management
           </h1>
         </div>
         <button

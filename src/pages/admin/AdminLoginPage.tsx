@@ -102,10 +102,10 @@ export function AdminLoginPage() {
           <span>Authorized Access Only</span>
         </div>
 
-        <h1 className="mt-4 font-display text-4xl leading-none tracking-[0.02em]">
-          {mode === "login" && "ADMIN SIGN IN"}
-          {mode === "forgot" && "RECOVER PASSWORD"}
-          {mode === "reset" && "SET NEW PASSWORD"}
+        <h1 className="mt-4 font-display text-3xl font-semibold leading-none tracking-tight">
+          {mode === "login" && "Admin Sign In"}
+          {mode === "forgot" && "Recover Password"}
+          {mode === "reset" && "Set New Password"}
         </h1>
         <p className="mt-2 text-xs leading-relaxed text-[#8C877E]">
           {mode === "login" &&

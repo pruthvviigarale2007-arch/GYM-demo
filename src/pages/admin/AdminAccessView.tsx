@@ -84,8 +84,8 @@ export function AdminAccessView() {
         <div className="text-[10px] font-medium uppercase tracking-[0.2em] text-[#8C877E]">
           Public Leads & Role-Based Administration
         </div>
-        <h1 className="mt-1 font-display text-3xl leading-none tracking-[0.03em]">
-          INQUIRIES & ACCESS CONTROL
+        <h1 className="mt-1 font-display text-2xl font-semibold leading-none tracking-tight">
+          Inquiries & Access Control
         </h1>
       </div>
 

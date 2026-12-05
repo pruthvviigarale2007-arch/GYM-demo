@@ -128,8 +128,8 @@ function MembersDirectory() {
           <div className="text-[10px] font-medium uppercase tracking-[0.2em] text-[#8C877E]">
             Directory & Entitlements
           </div>
-          <h1 className="mt-1 font-display text-3xl leading-none tracking-[0.03em]">
-            MEMBER MANAGEMENT ({members.length})
+          <h1 className="mt-1 font-display text-2xl font-semibold leading-none tracking-tight">
+            Member Management ({members.length})
           </h1>
         </div>
         {canEdit && (
