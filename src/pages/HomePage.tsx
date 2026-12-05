@@ -42,19 +42,12 @@ export function HomePage() {
 
   return (
     <div className="page-enter">
-      {/* 1. HERO — Full-bleed autoplay gym video with cinematic fade effect */}
+      {/* 1. HERO — Full-bleed autoplay gym video only, with cinematic fade effect */}
       <section className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden bg-[#0B0B0A] pt-[72px]">
         <div className="absolute inset-0 bg-[#0B0B0A]">
-          <img
-            src="/images/hero-gym.jpg"
-            alt=""
-            aria-hidden="true"
-            className="photo-grade h-full w-full object-cover object-[68%_center] opacity-40"
-          />
           <video
             ref={videoRef}
             src="/videos/hero-gym.mp4"
-            poster="/images/hero-gym.jpg"
             autoPlay
             muted
             loop
@@ -62,6 +55,7 @@ export function HomePage() {
             preload="auto"
             onCanPlay={() => setVideoReady(true)}
             onLoadedData={() => setVideoReady(true)}
+            onLoadedMetadata={() => setVideoReady(true)}
             onPlaying={() => setVideoReady(true)}
             onTimeUpdate={handleVideoTimeUpdate}
             style={{
