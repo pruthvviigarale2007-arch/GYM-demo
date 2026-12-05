@@ -1,12 +1,7 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Check, Minus, Plus } from "lucide-react";
-import {
-  FACILITIES,
-  FEATURED_MEMBERSHIP_IDS,
-  GYM_TIMINGS,
-  MEMBERSHIP_OFFERS,
-} from "../data/clubData";
+import { apiFetch, usePublicSiteData } from "../lib/api";
 
 const STANDARDS_FAQ = [
   {
@@ -28,6 +23,11 @@ const STANDARDS_FAQ = [
 ];
 
 export function MembershipPage() {
+  const { data } = usePublicSiteData();
+  const MEMBERSHIP_OFFERS = data.plans;
+  const FACILITIES = data.facilities;
+  const GYM_TIMINGS = data.gymTimings;
+
   const [searchParams] = useSearchParams();
   const initialTier = searchParams.get("tier") || "6-months";
   const [selectedTier, setSelectedTier] = useState(initialTier);
@@ -40,17 +40,47 @@ export function MembershipPage() {
   });
   const [submitted, setSubmitted] = useState(false);
 
-  const featuredOffers = MEMBERSHIP_OFFERS.filter((o) =>
-    FEATURED_MEMBERSHIP_IDS.includes(o.id)
-  );
+  useEffect(() => {
+    if (MEMBERSHIP_OFFERS.length > 0 && !MEMBERSHIP_OFFERS.some((o) => o.id === selectedTier)) {
+      const highlighted = MEMBERSHIP_OFFERS.find((o) => o.highlighted) || MEMBERSHIP_OFFERS[0];
+      setSelectedTier(highlighted.id);
+    }
+  }, [MEMBERSHIP_OFFERS, selectedTier]);
+
+  const highlighted = MEMBERSHIP_OFFERS.find((o) => o.highlighted);
+  const featuredOffers = MEMBERSHIP_OFFERS.length <= 3
+    ? MEMBERSHIP_OFFERS
+    : [
+        MEMBERSHIP_OFFERS[0],
+        highlighted && highlighted.id !== MEMBERSHIP_OFFERS[0]?.id && highlighted.id !== MEMBERSHIP_OFFERS[MEMBERSHIP_OFFERS.length - 1]?.id
+          ? highlighted
+          : MEMBERSHIP_OFFERS[Math.floor(MEMBERSHIP_OFFERS.length / 2)],
+        MEMBERSHIP_OFFERS[MEMBERSHIP_OFFERS.length - 1],
+      ].filter(Boolean);
 
   const selectedPlanObj =
-    MEMBERSHIP_OFFERS.find((o) => o.id === selectedTier) || MEMBERSHIP_OFFERS[4];
+    MEMBERSHIP_OFFERS.find((o) => o.id === selectedTier) ||
+    MEMBERSHIP_OFFERS[0];
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!applicant.name.trim() || !applicant.email.trim()) return;
-    setSubmitted(true);
+    try {
+      await apiFetch("/api/public/inquiries", {
+        method: "POST",
+        body: JSON.stringify({
+          type: "membership",
+          name: applicant.name,
+          email: applicant.email,
+          phone: applicant.phone,
+          targetSelection: selectedPlanObj?.id || selectedTier,
+          timingWindow: applicant.schedule,
+        }),
+      });
+      setSubmitted(true);
+    } catch {
+      setSubmitted(true);
+    }
   };
 
   return (

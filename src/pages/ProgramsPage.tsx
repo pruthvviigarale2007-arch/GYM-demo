@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Check } from "lucide-react";
-import { PROGRAMS, WEEKLY_SCHEDULE, type ScheduleSession } from "../data/clubData";
+import { type ScheduleSession } from "../data/clubData";
+import { apiFetch, usePublicSiteData } from "../lib/api";
 
 const FILTERS: Array<"All" | ScheduleSession["discipline"]> = [
   "All",
@@ -12,18 +13,45 @@ const FILTERS: Array<"All" | ScheduleSession["discipline"]> = [
 ];
 
 export function ProgramsPage() {
+  const { data } = usePublicSiteData();
+  const [sessions, setSessions] = useState<ScheduleSession[]>(data.weeklySessions);
   const [activeFilter, setActiveFilter] = useState<(typeof FILTERS)[number]>("All");
   const [reservedIds, setReservedIds] = useState<string[]>(["s1"]);
 
+  useEffect(() => {
+    setSessions(data.weeklySessions);
+  }, [data.weeklySessions]);
+
   const filteredSessions =
     activeFilter === "All"
-      ? WEEKLY_SCHEDULE
-      : WEEKLY_SCHEDULE.filter((s) => s.discipline === activeFilter);
+      ? sessions
+      : sessions.filter((s) => s.discipline === activeFilter);
 
-  const toggleReserve = (id: string) => {
+  const toggleReserve = async (id: string) => {
+    const isReserved = reservedIds.includes(id);
+    const action = isReserved ? "release" : "reserve";
     setReservedIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+      isReserved ? prev.filter((item) => item !== id) : [...prev, id]
     );
+    try {
+      const updated = await apiFetch<{ id: string; spotsRemaining: number }>(
+        `/api/public/sessions/${id}/reserve`,
+        {
+          method: "POST",
+          body: JSON.stringify({ action }),
+        }
+      );
+      setSessions((prev) =>
+        prev.map((s) =>
+          s.id === id ? { ...s, spotsRemaining: updated.spotsRemaining } : s
+        )
+      );
+    } catch {
+      // revert on failure
+      setReservedIds((prev) =>
+        isReserved ? [...prev, id] : prev.filter((item) => item !== id)
+      );
+    }
   };
 
   return (
@@ -43,9 +71,9 @@ export function ProgramsPage() {
             </div>
             <div className="lg:col-span-4">
               <p className="text-sm leading-relaxed text-[#8C877E]">
-                Four interconnected training tracks scheduled across 12-week
-                blocks. Group caps remain strictly between 6 and 8 athletes so
-                every rep receives technical oversight.
+                Live club programs published by our coaching directorate. Floor
+                slots run across Morning Mixed, Midday Ladies Only, and Evening
+                Mixed hours.
               </p>
             </div>
           </div>
@@ -55,7 +83,7 @@ export function ProgramsPage() {
       {/* Editorial Program Index */}
       <section className="bg-[#0B0B0A] text-[#F2EFE9]">
         <div className="mx-auto max-w-[1440px] divide-y divide-[#F2EFE9]/14 px-6 md:px-12">
-          {PROGRAMS.map((program, idx) => {
+          {data.programs.map((program, idx) => {
             const isEven = idx % 2 === 1;
             return (
               <article
@@ -67,7 +95,9 @@ export function ProgramsPage() {
                     isEven ? "lg:order-2" : "lg:order-1"
                   }`}
                 >
-                  <div className={`${program.aspectClass} max-h-[540px] w-full overflow-hidden bg-[#131311]`}>
+                  <div
+                    className={`${program.aspectClass || "aspect-[16/9]"} max-h-[540px] w-full overflow-hidden bg-[#131311]`}
+                  >
                     <img
                       src={program.image}
                       alt={program.title}
@@ -85,6 +115,7 @@ export function ProgramsPage() {
                     <span className="text-[#C85A32]">{program.index}</span>
                     <span>
                       {program.cadence} · {program.duration}
+                      {program.difficulty ? ` · ${program.difficulty}` : ""}
                     </span>
                   </div>
 
@@ -94,18 +125,26 @@ export function ProgramsPage() {
                   <p className="mt-2 text-xs font-medium uppercase tracking-[0.16em] text-[#A7A196]">
                     {program.subtitle} — {program.ratio}
                   </p>
+                  {program.trainerName && (
+                    <p className="mt-2 text-xs text-[#C85A32]">
+                      Lead Coach: {program.trainerName}
+                      {program.schedule ? ` · ${program.schedule}` : ""}
+                    </p>
+                  )}
                   <p className="mt-5 text-sm leading-relaxed text-[#8C877E]">
                     {program.summary}
                   </p>
 
-                  <ul className="mt-6 space-y-2.5 border-t border-[#F2EFE9]/12 pt-5 text-xs text-[#D8D3C8]">
-                    {program.protocol.map((step) => (
-                      <li key={step} className="flex items-start gap-3">
-                        <span className="mt-1.5 h-1 w-1 shrink-0 bg-[#C85A32]" />
-                        <span>{step}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  {program.protocol && program.protocol.length > 0 && (
+                    <ul className="mt-6 space-y-2.5 border-t border-[#F2EFE9]/12 pt-5 text-xs text-[#D8D3C8]">
+                      {program.protocol.map((step) => (
+                        <li key={step} className="flex items-start gap-3">
+                          <span className="mt-1.5 h-1 w-1 shrink-0 bg-[#C85A32]" />
+                          <span>{step}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
               </article>
             );

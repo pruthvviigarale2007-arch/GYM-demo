@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowLeft,
@@ -9,6 +9,7 @@ import {
   LayoutGrid,
 } from "lucide-react";
 import { DASHBOARD_DATA } from "../data/clubData";
+import { apiFetch } from "../lib/api";
 
 type TabId = "overview" | "attendance" | "program" | "membership";
 
@@ -27,24 +28,47 @@ export function DashboardPage() {
   const [activeTab, setActiveTab] = useState<TabId>("overview");
   const [hoveredWeek, setHoveredWeek] = useState<number | null>(3);
   const [checkedInToday, setCheckedInToday] = useState(false);
+  const [portalData, setPortalData] = useState(DASHBOARD_DATA);
   const [records, setRecords] = useState(DASHBOARD_DATA.attendance.records);
+  const [checkInError, setCheckInError] = useState("");
 
-  const { member, attendance, enrolledProgram, membershipAvailed } =
-    DASHBOARD_DATA;
+  useEffect(() => {
+    apiFetch<typeof DASHBOARD_DATA>("/api/public/member-portal/KDR-0184")
+      .then((res) => {
+        setPortalData(res);
+        setRecords(res.attendance.records);
+        const hasTodayActive = res.attendance.records.some(
+          (r) => r.date === new Date().toISOString().slice(0, 10)
+        );
+        if (hasTodayActive) setCheckedInToday(false);
+      })
+      .catch(() => {});
+  }, []);
 
-  const handleMarkCheckIn = () => {
+  const { member, attendance, enrolledProgram, membershipAvailed } = portalData;
+
+  const handleMarkCheckIn = async () => {
     if (checkedInToday) return;
-    setCheckedInToday(true);
-    setRecords((prev) => [
-      {
-        date: "Today",
-        checkIn: "05:10 PM",
-        window: "Mixed (4:00 PM – 11:00 PM)",
-        program: enrolledProgram.name,
-        status: "Present",
-      },
-      ...prev,
-    ]);
+    setCheckInError("");
+    try {
+      const res = await apiFetch<{ checkInTime: string; date: string }>(
+        `/api/public/member-portal/${member.id}/checkin`,
+        { method: "POST" }
+      );
+      setCheckedInToday(true);
+      setRecords((prev) => [
+        {
+          date: res.date,
+          checkIn: res.checkInTime,
+          window: attendance.preferredWindow,
+          program: enrolledProgram.name,
+          status: "Present",
+        },
+        ...prev,
+      ]);
+    } catch (err) {
+      setCheckInError(err instanceof Error ? err.message : "Unable to check in");
+    }
   };
 
   const totalAttended =
@@ -62,7 +86,7 @@ export function DashboardPage() {
                   KADRE
                 </span>
                 <span className="text-[9px] font-medium uppercase tracking-[0.2em] text-[#C85A32]">
-                  Portal
+                  User Panel
                 </span>
               </Link>
               <Link
@@ -139,7 +163,7 @@ export function DashboardPage() {
                 Attendance · Program · Membership Availed
               </div>
               <h1 className="mt-1 font-display text-3xl leading-none tracking-[0.03em] text-[#F2EFE9]">
-                {activeTab === "overview" && "MEMBER DASHBOARD"}
+                {activeTab === "overview" && "USER PANEL"}
                 {activeTab === "attendance" && "ATTENDANCE"}
                 {activeTab === "program" && "ENROLLED PROGRAM"}
                 {activeTab === "membership" && "MEMBERSHIP AVAILED"}
@@ -162,6 +186,11 @@ export function DashboardPage() {
           </div>
 
           <div className="p-6 md:p-10">
+            {checkInError && (
+              <div className="mb-5 border border-[#C85A32] bg-[#131311] px-4 py-3 text-xs text-[#F2EFE9]">
+                {checkInError}
+              </div>
+            )}
             {/* 3-Card Summary Strip: Attendance, Program, Membership Availed */}
             <div className="grid grid-cols-1 border border-[#F2EFE9]/12 bg-[#131311] md:grid-cols-3">
               <div className="p-5 md:p-6">

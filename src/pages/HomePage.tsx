@@ -1,36 +1,78 @@
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
-import {
-  CLUB_INFO,
-  FACILITIES,
-  FEATURED_MEMBERSHIP_IDS,
-  GYM_TIMINGS,
-  MEMBERSHIP_OFFERS,
-  PROGRAMS,
-  TRAINERS,
-} from "../data/clubData";
+import { CLUB_INFO } from "../data/clubData";
+import { usePublicSiteData } from "../lib/api";
 
 export function HomePage() {
-  const [strength, conditioning, mobility, coaching] = PROGRAMS;
-  const featuredOffers = MEMBERSHIP_OFFERS.filter((o) =>
-    FEATURED_MEMBERSHIP_IDS.includes(o.id)
-  );
-  const additionalOffers = MEMBERSHIP_OFFERS.filter(
-    (o) => !FEATURED_MEMBERSHIP_IDS.includes(o.id)
-  );
+  const { data } = usePublicSiteData();
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [videoReady, setVideoReady] = useState(false);
+  const [loopFade, setLoopFade] = useState(false);
+
+  const handleVideoTimeUpdate = () => {
+    const el = videoRef.current;
+    if (!el || !el.duration || Number.isNaN(el.duration)) return;
+    const nearEnd = el.duration - el.currentTime < 0.75;
+    const nearStart = el.currentTime < 0.45;
+    setLoopFade(nearEnd || nearStart);
+  };
+  const programs = data.programs;
+  const strength = programs[0];
+  const conditioning = programs[1];
+  const mobility = programs[2];
+  const coaching = programs[3];
+  const extraPrograms = programs.slice(4);
+
+  const highlighted = data.plans.find((p) => p.highlighted) || data.plans[1] || data.plans[0];
+  const featuredOffers = data.plans.length <= 3
+    ? data.plans
+    : [
+        data.plans[0],
+        highlighted && highlighted.id !== data.plans[0]?.id && highlighted.id !== data.plans[data.plans.length - 1]?.id
+          ? highlighted
+          : data.plans[Math.floor(data.plans.length / 2)],
+        data.plans[data.plans.length - 1],
+      ].filter(Boolean);
+  const featuredIds = new Set(featuredOffers.map((f) => f.id));
+  const additionalOffers = data.plans.filter((p) => !featuredIds.has(p.id));
+  const FACILITIES = data.facilities;
+  const GYM_TIMINGS = data.gymTimings;
+  const TRAINERS = data.trainers;
 
   return (
     <div className="page-enter">
-      {/* 1. HERO — Full-bleed dark editorial photography, left-aligned headline */}
+      {/* 1. HERO — Full-bleed autoplay gym video with cinematic fade effect */}
       <section className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden bg-[#0B0B0A] pt-[72px]">
-        <div className="absolute inset-0">
+        <div className="absolute inset-0 bg-[#0B0B0A]">
           <img
             src="/images/hero-gym.jpg"
-            alt="Athlete chalking hands beside a matte black squat rack in KADRE"
-            className="photo-grade h-full w-full object-cover object-[68%_center]"
+            alt=""
+            aria-hidden="true"
+            className="photo-grade h-full w-full object-cover object-[68%_center] opacity-40"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0B0B0A]/92 via-[#0B0B0A]/58 to-[#0B0B0A]/25" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B0A] via-transparent to-[#0B0B0A]/55" />
+          <video
+            ref={videoRef}
+            src="/videos/hero-gym.mp4"
+            poster="/images/hero-gym.jpg"
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            onCanPlay={() => setVideoReady(true)}
+            onLoadedData={() => setVideoReady(true)}
+            onPlaying={() => setVideoReady(true)}
+            onTimeUpdate={handleVideoTimeUpdate}
+            style={{
+              opacity: videoReady ? (loopFade ? 0.18 : 1) : 0,
+              transition: "opacity 900ms cubic-bezier(0.22, 1, 0.36, 1)",
+            }}
+            className="photo-grade absolute inset-0 h-full w-full object-cover"
+          />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0B0B0A]/92 via-[#0B0B0A]/58 to-[#0B0B0A]/25" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B0B0A] via-transparent to-[#0B0B0A]/60" />
+          <div className="pointer-events-none absolute inset-0 bg-[#0B0B0A]/20" />
         </div>
 
         <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-center px-6 py-16 md:px-12 md:py-20">
@@ -271,39 +313,56 @@ export function HomePage() {
           </div>
 
           {/* Program 04: Split 3:2 Personal Training */}
-          <div className="mt-24 grid grid-cols-1 items-center gap-10 border-t border-[#F2EFE9]/14 pt-16 lg:mt-32 lg:grid-cols-12">
-            <div className="order-2 lg:order-1 lg:col-span-5">
-              <div className="flex items-center gap-3 text-[11px] uppercase tracking-[0.2em] text-[#C85A32]">
-                <span>{coaching.index}</span>
-                <span className="h-[1px] w-6 bg-[#C85A32]" />
-                <span className="text-[#8C877E]">{coaching.ratio}</span>
+          {coaching && (
+            <div className="mt-24 grid grid-cols-1 items-center gap-10 border-t border-[#F2EFE9]/14 pt-16 lg:mt-32 lg:grid-cols-12">
+              <div className="order-2 lg:order-1 lg:col-span-5">
+                <div className="flex items-center gap-3 text-[11px] uppercase tracking-[0.2em] text-[#C85A32]">
+                  <span>{coaching.index}</span>
+                  <span className="h-[1px] w-6 bg-[#C85A32]" />
+                  <span className="text-[#8C877E]">{coaching.ratio}</span>
+                </div>
+                <h3 className="mt-5 font-display text-4xl leading-none tracking-[0.02em] md:text-5xl">
+                  {coaching.title}
+                </h3>
+                <p className="mt-4 max-w-md text-sm leading-relaxed text-[#8C877E]">
+                  {coaching.summary}
+                </p>
+                <div className="mt-7 flex flex-wrap gap-3">
+                  <Link
+                    to="/programs"
+                    className="border border-[#F2EFE9]/25 px-6 py-3 text-xs font-medium uppercase tracking-[0.18em] text-[#F2EFE9] transition-colors hover:border-[#C85A32] hover:bg-[#C85A32] hover:text-[#0B0B0A]"
+                  >
+                    Inspect Curriculum
+                  </Link>
+                </div>
               </div>
-              <h3 className="mt-5 font-display text-4xl leading-none tracking-[0.02em] md:text-5xl">
-                {coaching.title}
-              </h3>
-              <p className="mt-4 max-w-md text-sm leading-relaxed text-[#8C877E]">
-                {coaching.summary}
-              </p>
-              <div className="mt-7 flex flex-wrap gap-3">
-                <Link
-                  to="/programs"
-                  className="border border-[#F2EFE9]/25 px-6 py-3 text-xs font-medium uppercase tracking-[0.18em] text-[#F2EFE9] transition-colors hover:border-[#C85A32] hover:bg-[#C85A32] hover:text-[#0B0B0A]"
-                >
-                  Inspect Curriculum
-                </Link>
-              </div>
-            </div>
 
-            <div className="group order-1 overflow-hidden lg:order-2 lg:col-span-7">
-              <div className="aspect-[3/2] w-full overflow-hidden bg-[#131311]">
-                <img
-                  src={coaching.image}
-                  alt={coaching.title}
-                  className="photo-grade photo-grade-zoom h-full w-full object-cover"
-                />
+              <div className="group order-1 overflow-hidden lg:order-2 lg:col-span-7">
+                <div className="aspect-[3/2] w-full overflow-hidden bg-[#131311]">
+                  <img
+                    src={coaching.image}
+                    alt={coaching.title}
+                    className="photo-grade photo-grade-zoom h-full w-full object-cover"
+                  />
+                </div>
               </div>
             </div>
-          </div>
+          )}
+
+          {extraPrograms.length > 0 && (
+            <div className="mt-20 grid grid-cols-1 gap-8 border-t border-[#F2EFE9]/14 pt-14 md:grid-cols-2">
+              {extraPrograms.map((extra) => (
+                <Link key={extra.id} to="/programs" className="group block border border-[#F2EFE9]/14 p-6 transition-colors hover:border-[#C85A32]">
+                  <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.2em] text-[#8C877E]">
+                    <span className="text-[#C85A32]">{extra.index}</span>
+                    <span>{extra.duration} · {extra.difficulty || extra.cadence}</span>
+                  </div>
+                  <h3 className="mt-4 font-display text-3xl text-[#F2EFE9]">{extra.title}</h3>
+                  <p className="mt-2 text-xs leading-relaxed text-[#8C877E]">{extra.summary}</p>
+                </Link>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
@@ -514,73 +573,6 @@ export function HomePage() {
                 </div>
               </Link>
             ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 6. MEMBER PORTAL BRIDGE — Quiet architectural link to the SaaS Dashboard */}
-      <section className="border-t border-[#F2EFE9]/12 bg-[#131311] text-[#F2EFE9]">
-        <div className="mx-auto max-w-[1440px] px-6 py-20 md:px-12 md:py-24">
-          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
-            <div className="lg:col-span-6">
-              <div className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#C85A32]">
-                05 · Member Portal
-              </div>
-              <h2 className="mt-3 font-display text-4xl leading-[0.94] tracking-[0.02em] md:text-5xl">
-                ATTENDANCE, PROGRAM & MEMBERSHIP IN ONE PLACE.
-              </h2>
-              <p className="mt-5 max-w-lg text-sm leading-relaxed text-[#8C877E]">
-                Every KADRE member receives portal access to track daily floor
-                attendance, active training program schedule, and membership
-                validity without clutter.
-              </p>
-              <div className="mt-8">
-                <Link
-                  to="/dashboard"
-                  className="inline-flex items-center gap-3 border border-[#F2EFE9]/30 bg-[#0B0B0A] px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#F2EFE9] transition-colors hover:border-[#C85A32] hover:bg-[#C85A32] hover:text-[#0B0B0A]"
-                >
-                  Open Member Dashboard
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-              </div>
-            </div>
-
-            <div className="border border-[#F2EFE9]/14 bg-[#0B0B0A] p-6 md:p-8 lg:col-span-6">
-              <div className="flex items-center justify-between border-b border-[#F2EFE9]/12 pb-4 text-[10px] uppercase tracking-[0.2em] text-[#8C877E]">
-                <span>Sample Member Record · KDR-0184</span>
-                <span className="text-[#C85A32]">Active · 1 Year Plan</span>
-              </div>
-              <div className="mt-6 grid grid-cols-3 gap-4 border-b border-[#F2EFE9]/12 pb-6">
-                <div>
-                  <div className="text-[10px] uppercase tracking-[0.16em] text-[#8C877E]">
-                    Attendance
-                  </div>
-                  <div className="mt-2 font-display text-3xl tabular-nums text-[#F2EFE9] md:text-4xl">
-                    92<span className="text-base text-[#8C877E]">%</span>
-                  </div>
-                </div>
-                <div>
-                  <div className="text-[10px] uppercase tracking-[0.16em] text-[#8C877E]">
-                    Program
-                  </div>
-                  <div className="mt-2 font-display text-2xl leading-none text-[#F2EFE9] md:text-3xl">
-                    WEIGHT GAIN
-                  </div>
-                </div>
-                <div>
-                  <div className="text-[10px] uppercase tracking-[0.16em] text-[#8C877E]">
-                    Availed Plan
-                  </div>
-                  <div className="mt-2 font-display text-3xl tabular-nums text-[#C85A32] md:text-4xl">
-                    ₹8,999
-                  </div>
-                </div>
-              </div>
-              <div className="mt-5 flex items-center justify-between text-xs text-[#8C877E]">
-                <span>Check-in Window: 5:00 AM – 11:00 AM (Mixed)</span>
-                <span className="text-[#F2EFE9]">360 Days Left</span>
-              </div>
-            </div>
           </div>
         </div>
       </section>

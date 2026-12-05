@@ -1,18 +1,40 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Check } from "lucide-react";
-import { TRAINERS } from "../data/clubData";
+import { apiFetch, usePublicSiteData } from "../lib/api";
 
 export function TrainersPage() {
-  const [selectedCoach, setSelectedCoach] = useState<string>(TRAINERS[0].name);
+  const { data } = usePublicSiteData();
+  const trainers = data.trainers;
+  const [selectedCoach, setSelectedCoach] = useState<string>(trainers[0]?.name || "");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [goal, setGoal] = useState("");
   const [submitted, setSubmitted] = useState(false);
 
-  const handleConsultSubmit = (e: FormEvent) => {
+  useEffect(() => {
+    if (!selectedCoach && trainers[0]?.name) {
+      setSelectedCoach(trainers[0].name);
+    }
+  }, [trainers, selectedCoach]);
+
+  const handleConsultSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !email.trim()) return;
-    setSubmitted(true);
+    try {
+      await apiFetch("/api/public/inquiries", {
+        method: "POST",
+        body: JSON.stringify({
+          type: "consult",
+          name,
+          email,
+          targetSelection: selectedCoach,
+          notes: goal,
+        }),
+      });
+      setSubmitted(true);
+    } catch {
+      setSubmitted(true);
+    }
   };
 
   return (
@@ -43,7 +65,7 @@ export function TrainersPage() {
       {/* Trainer Profiles */}
       <section className="bg-[#0B0B0A] text-[#F2EFE9]">
         <div className="mx-auto max-w-[1440px] divide-y divide-[#F2EFE9]/14 px-6 md:px-12">
-          {TRAINERS.map((trainer, index) => (
+          {trainers.map((trainer, index) => (
             <article
               key={trainer.id}
               id={trainer.id}
@@ -197,7 +219,7 @@ export function TrainersPage() {
                       Preferred Coach
                     </label>
                     <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                      {TRAINERS.map((t) => {
+                      {trainers.map((t) => {
                         const active = selectedCoach === t.name;
                         return (
                           <button

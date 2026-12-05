@@ -2,11 +2,10 @@ import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 
-const NAV_LINKS = [
+const PUBLIC_LINKS = [
   { label: "Programs", to: "/programs" },
   { label: "Trainers", to: "/trainers" },
   { label: "Membership", to: "/membership" },
-  { label: "Dashboard", to: "/dashboard" },
 ];
 
 export function Navbar() {
@@ -48,12 +47,12 @@ export function Navbar() {
               KADRE
             </span>
             <span className="hidden text-[10px] font-medium uppercase tracking-[0.22em] text-[#8C877E] sm:inline">
-              Tribeca · NY
+              Performance Club
             </span>
           </Link>
 
           <nav className="hidden items-center gap-9 md:flex" aria-label="Main navigation">
-            {NAV_LINKS.map((item) => {
+            {PUBLIC_LINKS.map((item) => {
               const active = pathname === item.to;
               return (
                 <Link
@@ -70,7 +69,7 @@ export function Navbar() {
             })}
           </nav>
 
-          <div className="hidden items-center gap-3 md:flex">
+          <div className="hidden items-center gap-2.5 md:flex">
             <Link
               to="/membership#apply"
               className="border border-[#F2EFE9]/25 bg-transparent px-4 py-2 text-[11px] font-medium uppercase tracking-[0.16em] text-[#F2EFE9] transition-colors hover:border-[#C85A32] hover:bg-[#C85A32] hover:text-[#0B0B0A]"
@@ -99,7 +98,7 @@ export function Navbar() {
             >
               Home
             </Link>
-            {NAV_LINKS.map((item, idx) => (
+            {PUBLIC_LINKS.map((item, idx) => (
               <Link
                 key={item.to}
                 to={item.to}
@@ -115,14 +114,14 @@ export function Navbar() {
             ))}
           </nav>
 
-          <div className="space-y-4">
+          <div className="space-y-3">
             <Link
               to="/membership#apply"
               className="block w-full bg-[#C85A32] py-3.5 text-center text-xs font-semibold uppercase tracking-[0.18em] text-[#0B0B0A]"
             >
               Apply for Membership
             </Link>
-            <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.16em] text-[#8C877E]">
+            <div className="flex items-center justify-between pt-2 text-[11px] uppercase tracking-[0.16em] text-[#8C877E]">
               <span>5:00 AM – 11:00 PM</span>
               <span className="text-[#C85A32]">11–2 PM Ladies Only</span>
             </div>

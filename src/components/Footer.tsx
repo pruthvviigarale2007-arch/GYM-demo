@@ -52,11 +52,6 @@ export function Footer() {
                     Membership
                   </Link>
                 </li>
-                <li>
-                  <Link to="/dashboard" className="editorial-link inline-block text-[#D8D3C8] hover:text-[#F2EFE9]">
-                    Member Portal
-                  </Link>
-                </li>
               </ul>
             </div>
 
@@ -125,7 +120,7 @@ export function Footer() {
         <div className="mt-16 flex flex-col justify-between gap-4 border-t border-[#F2EFE9]/12 pt-8 text-[11px] uppercase tracking-[0.18em] text-[#5A564F] sm:flex-row">
           <span>© 2026 KADRE Athletic Club LLC</span>
           <div className="flex gap-6">
-            <span>Tribeca Flagship</span>
+            <span>5:00 AM – 11:00 PM Daily</span>
             <span>Club Rules & Standards</span>
           </div>
         </div>
